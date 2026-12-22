@@ -27,6 +27,7 @@ class MoveAnalysisOut(BaseModel):
 class AnalyzeResponse(BaseModel):
     moves: list[MoveAnalysisOut]
     tasks: list[str]
+    accuracy_pct: int
 
 
 class GameSummary(BaseModel):

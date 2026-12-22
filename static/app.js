@@ -43,34 +43,40 @@ function renderTasks(container, tasks) {
   }
   container.innerHTML = tasks
     .map(
-      (task) => `
+      (task, i) => `
     <div class="task-card">
-      <span class="task-card__flag" style="color: var(--state-blunder)">${flagIcon(18)}</span>
+      ${i === 0 ? `<span class="task-card__flag" style="color: var(--state-blunder)">${flagIcon(18)}</span>` : ""}
       <p class="task-card__text">${task}</p>
     </div>`
     )
     .join("");
 }
 
-function renderEvalGraph(svg, moves) {
+const TICK_CLASSIFICATION_COLOR = {
+  Inaccuracy: "var(--state-inaccuracy)",
+  Mistake: "var(--state-mistake)",
+  Blunder: "var(--state-blunder)",
+  Brilliant: "var(--state-brilliant)",
+};
+
+function renderEvalGraph(container, moves) {
+  // A row of ticks around the eval dial, not a line chart: each move is its own mark,
+  // rising for White's advantage and falling for Black's, flagged moves in their ramp color.
   if (moves.length === 0) {
-    svg.innerHTML = "";
+    container.innerHTML = "";
     return;
   }
-  const width = 400;
-  const height = 72;
-  const toY = (move) => {
-    const cp = move.eval_mate !== null ? (move.eval_mate >= 0 ? EVAL_CAP_CP : -EVAL_CAP_CP) : move.eval_cp;
-    const clamped = Math.max(-EVAL_CAP_CP, Math.min(EVAL_CAP_CP, cp ?? 0));
-    return height / 2 - (clamped / EVAL_CAP_CP) * (height / 2);
-  };
-  const points = moves
-    .map((move, i) => `${(i / (moves.length - 1 || 1)) * width},${toY(move)}`)
-    .join(" ");
-  svg.innerHTML = `
-    <line x1="0" y1="${height / 2}" x2="${width}" y2="${height / 2}" stroke="var(--dial-border)" stroke-width="1.5" />
-    <polyline points="${points}" fill="none" stroke="var(--brass)" stroke-width="2" stroke-linejoin="round" />
-  `;
+  const halfHeight = 36;
+  container.innerHTML = moves
+    .map((move) => {
+      const cp = move.eval_mate !== null ? (move.eval_mate >= 0 ? EVAL_CAP_CP : -EVAL_CAP_CP) : (move.eval_cp ?? 0);
+      const clamped = Math.max(-EVAL_CAP_CP, Math.min(EVAL_CAP_CP, cp));
+      const barHeight = Math.max(2, (Math.abs(clamped) / EVAL_CAP_CP) * halfHeight);
+      const side = clamped >= 0 ? "bottom" : "top";
+      const color = TICK_CLASSIFICATION_COLOR[move.classification] ?? "var(--brass)";
+      return `<div class="eval-tick"><div class="eval-tick__bar" style="${side}: 50%; height: ${barHeight}px; background: ${color}"></div></div>`;
+    })
+    .join("");
 }
 
 function gameOutcomeFor(game, username) {
@@ -109,6 +115,7 @@ const resultEl = document.getElementById("result");
 const movesEl = document.getElementById("moves");
 const tasksEl = document.getElementById("tasks");
 const graphEl = document.getElementById("eval-graph");
+const accuracyValueEl = document.getElementById("accuracy-value");
 
 function setBusy(busy, message) {
   knob.disabled = busy;
@@ -140,6 +147,7 @@ async function runAnalysis(body) {
     }
 
     statusEl.textContent = "";
+    accuracyValueEl.textContent = `${data.accuracy_pct}%`;
     renderEvalGraph(graphEl, data.moves);
     renderMoves(movesEl, data.moves);
     renderTasks(tasksEl, data.tasks);

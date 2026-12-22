@@ -53,11 +53,13 @@ def test_analyze_tasks_only_cover_the_requested_username_side(monkeypatch):
     monkeypatch.setattr("app.main.analyze_game", lambda game, depth: fake_moves)
     client = TestClient(app)
 
-    alice_tasks = client.post("/analyze", json={"username": "alice"}).json()["tasks"]
-    bob_tasks = client.post("/analyze", json={"username": "bob"}).json()["tasks"]
+    alice_response = client.post("/analyze", json={"username": "alice"}).json()
+    bob_response = client.post("/analyze", json={"username": "bob"}).json()
 
-    assert alice_tasks == []
-    assert bob_tasks != []
+    assert alice_response["tasks"] == []
+    assert bob_response["tasks"] != []
+    assert alice_response["accuracy_pct"] == 100
+    assert bob_response["accuracy_pct"] == 50
 
 
 def test_analyze_with_both_username_and_pgn_uses_the_given_pgn_not_the_latest_game(monkeypatch):

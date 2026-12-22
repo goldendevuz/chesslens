@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.analysis import MoveAnalysis, UnsupportedVariantError, analyze_game
+from app.analysis import MoveAnalysis, UnsupportedVariantError, analyze_game, compute_accuracy_pct
 from app.chess_com import (
     ChessComUpstreamError,
     InvalidPgnError,
@@ -90,4 +90,5 @@ def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
             tasks_source = _moves_by_user(moves, user_color)
 
     tasks = generate_tasks(tasks_source)
-    return AnalyzeResponse(moves=moves, tasks=tasks)
+    accuracy_pct = compute_accuracy_pct(tasks_source)
+    return AnalyzeResponse(moves=moves, tasks=tasks, accuracy_pct=accuracy_pct)

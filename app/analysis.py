@@ -63,6 +63,14 @@ def _classify(loss_cp: int, *, delivered_mate: bool, matched_top_move: bool) -> 
     return "Good"
 
 
+def compute_accuracy_pct(moves: list[MoveAnalysis]) -> int:
+    """Share of moves classified Good or Brilliant, as a headline percentage."""
+    if not moves:
+        return 100
+    accurate = sum(1 for m in moves if m.classification in ("Good", "Brilliant"))
+    return round(100 * accurate / len(moves))
+
+
 def analyze_game(game: chess.pgn.Game, *, depth: int = 18) -> list[MoveAnalysis]:
     variant = game.headers.get("Variant", "Standard")
     if variant.lower() not in ("standard", "chess960"):
