@@ -601,3 +601,25 @@ main {
   color: var(--cream-soft);
   font-style: italic;
 }
+
+/* ---------- Footer ---------- */
+
+.shell-footer {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2.5rem;
+  text-align: center;
+}
+
+.shell-footer a {
+  color: var(--cream-soft);
+  font-size: 0.85rem;
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+.shell-footer a:hover {
+  color: var(--brass-bright);
+  opacity: 1;
+  text-decoration: underline;
+}
