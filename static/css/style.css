@@ -453,8 +453,9 @@ main {
 
 .eval-tick__bar {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
   border-radius: 1px;
   background: var(--brass);
 }
