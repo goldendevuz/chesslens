@@ -20,3 +20,10 @@ def test_generate_tasks_mentions_blunder_move_number():
     moves = [_m(1, "Good"), _m(7, "Blunder")]
     tasks = generate_tasks(moves)
     assert any("7" in t for t in tasks)
+
+
+def test_generate_tasks_text_is_fully_uzbek_not_english_classification():
+    moves = [_m(5, "Mistake")]
+    tasks = generate_tasks(moves)
+    assert "mistake" not in tasks[0].lower().replace("xato", "")
+    assert "xato" in tasks[0].lower()

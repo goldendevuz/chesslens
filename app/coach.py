@@ -1,6 +1,7 @@
 from app.analysis import MoveAnalysis
 
 _SEVERITY_ORDER = {"Blunder": 0, "Mistake": 1}
+_CLASSIFICATION_UZ = {"Blunder": "jiddiy xato", "Mistake": "xato"}
 
 
 def generate_tasks(moves: list[MoveAnalysis]) -> list[str]:
@@ -12,6 +13,6 @@ def generate_tasks(moves: list[MoveAnalysis]) -> list[str]:
     for move in flagged[:3]:
         tasks.append(
             f"{move.move_number}-yurishni qayta ko'rib chiqing ({move.san}): "
-            f"bu yerda {move.classification.lower()} tufayli ustunlik qo'ldan ketdi."
+            f"bu yerda {_CLASSIFICATION_UZ[move.classification]} tufayli ustunlik qo'ldan ketdi."
         )
     return tasks
