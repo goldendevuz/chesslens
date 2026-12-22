@@ -122,6 +122,9 @@ const evalValueEl = document.getElementById("eval-value");
 function formatFinalEval(moves) {
   const last = moves[moves.length - 1];
   if (!last) return "—";
+  // A delivered checkmate is the game's final score, not a mate-in-N forecast: eval_mate
+  // there is just a ±1 sentinel for "already mated" (see analysis.py), never a real count.
+  if (last.san.endsWith("#")) return last.eval_mate >= 0 ? "1–0" : "0–1";
   if (last.eval_mate !== null) return `M${last.eval_mate >= 0 ? "+" : ""}${last.eval_mate}`;
   const pawns = (last.eval_cp ?? 0) / 100;
   return `${pawns >= 0 ? "+" : ""}${pawns.toFixed(1)}`;
