@@ -30,6 +30,7 @@ class MoveAnalysis:
     eval_cp: int | None
     eval_mate: int | None
     classification: str
+    loss_cp: int = 0
 
 
 def _white_pov_cp(score: chess.engine.PovScore) -> tuple[int | None, int | None]:
@@ -116,6 +117,7 @@ def analyze_game(game: chess.pgn.Game, *, depth: int = 18) -> list[MoveAnalysis]
                     classification=_classify(
                         loss_cp, delivered_mate=delivered_mate, matched_top_move=(move == top_move)
                     ),
+                    loss_cp=loss_cp,
                 )
             )
         return results

@@ -28,6 +28,7 @@ class AnalyzeResponse(BaseModel):
     moves: list[MoveAnalysisOut]
     tasks: list[str]
     accuracy_pct: int
+    accuracy_is_combined: bool
 
 
 class GameSummary(BaseModel):

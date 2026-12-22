@@ -1,13 +1,15 @@
 from app.analysis import MoveAnalysis
 
-_SEVERITY_ORDER = {"Blunder": 0, "Mistake": 1}
+_FLAGGED_CLASSIFICATIONS = {"Blunder", "Mistake"}
 _CLASSIFICATION_UZ = {"Blunder": "jiddiy xato", "Mistake": "xato"}
 
 
 def generate_tasks(moves: list[MoveAnalysis]) -> list[str]:
     """Rule-based task generator. The single seam a future LLM layer replaces."""
-    flagged = [m for m in moves if m.classification in _SEVERITY_ORDER]
-    flagged.sort(key=lambda m: _SEVERITY_ORDER[m.classification])
+    flagged = [m for m in moves if m.classification in _FLAGGED_CLASSIFICATIONS]
+    # Sort by actual centipawn loss, not just tier, so the worst move genuinely
+    # leads even when several moves share a classification.
+    flagged.sort(key=lambda m: -m.loss_cp)
 
     tasks = []
     for move in flagged[:3]:

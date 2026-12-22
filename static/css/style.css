@@ -396,9 +396,14 @@ main {
 
 .accuracy-display {
   display: flex;
+  gap: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.accuracy-display__item {
+  display: flex;
   align-items: baseline;
   gap: 0.6rem;
-  margin-bottom: 1.5rem;
 }
 
 .accuracy-display__value {
@@ -425,6 +430,7 @@ main {
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
   margin-bottom: 2rem;
+  overflow-x: auto;
 }
 
 .eval-ticks {

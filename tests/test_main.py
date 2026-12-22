@@ -62,6 +62,18 @@ def test_analyze_tasks_only_cover_the_requested_username_side(monkeypatch):
     assert bob_response["accuracy_pct"] == 50
 
 
+def test_analyze_accuracy_is_combined_when_no_username_given():
+    response = TestClient(app).post("/analyze", json={"pgn": "1. e4 e5 2. Nf3 Nc6 *"})
+    assert response.json()["accuracy_is_combined"] is True
+
+
+def test_analyze_accuracy_is_not_combined_when_username_matches_a_player(monkeypatch):
+    pgn = '[White "alice"]\n[Black "bob"]\n\n1. e4 e5 2. Nf3 Nc6 *'
+    monkeypatch.setattr("app.main.fetch_latest_game", lambda username: pgn)
+    response = TestClient(app).post("/analyze", json={"username": "alice"})
+    assert response.json()["accuracy_is_combined"] is False
+
+
 def test_analyze_with_both_username_and_pgn_uses_the_given_pgn_not_the_latest_game(monkeypatch):
     pgn = '[White "alice"]\n[Black "bob"]\n\n1. e4 e5 2. Nf3 Nc6 *'
     fake_moves = [

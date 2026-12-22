@@ -116,6 +116,16 @@ const movesEl = document.getElementById("moves");
 const tasksEl = document.getElementById("tasks");
 const graphEl = document.getElementById("eval-graph");
 const accuracyValueEl = document.getElementById("accuracy-value");
+const accuracyLabelEl = document.getElementById("accuracy-label");
+const evalValueEl = document.getElementById("eval-value");
+
+function formatFinalEval(moves) {
+  const last = moves[moves.length - 1];
+  if (!last) return "—";
+  if (last.eval_mate !== null) return `M${last.eval_mate >= 0 ? "+" : ""}${last.eval_mate}`;
+  const pawns = (last.eval_cp ?? 0) / 100;
+  return `${pawns >= 0 ? "+" : ""}${pawns.toFixed(1)}`;
+}
 
 function setBusy(busy, message) {
   knob.disabled = busy;
@@ -148,6 +158,8 @@ async function runAnalysis(body) {
 
     statusEl.textContent = "";
     accuracyValueEl.textContent = `${data.accuracy_pct}%`;
+    accuracyLabelEl.textContent = data.accuracy_is_combined ? "Aniqlik (ikkala tomon)" : "Aniqlik";
+    evalValueEl.textContent = formatFinalEval(data.moves);
     renderEvalGraph(graphEl, data.moves);
     renderMoves(movesEl, data.moves);
     renderTasks(tasksEl, data.tasks);

@@ -84,6 +84,7 @@ def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     tasks_source = moves
+    user_color = None
     if request.username:
         user_color = _user_color(game, request.username)
         if user_color is not None:
@@ -91,4 +92,9 @@ def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
 
     tasks = generate_tasks(tasks_source)
     accuracy_pct = compute_accuracy_pct(tasks_source)
-    return AnalyzeResponse(moves=moves, tasks=tasks, accuracy_pct=accuracy_pct)
+    return AnalyzeResponse(
+        moves=moves,
+        tasks=tasks,
+        accuracy_pct=accuracy_pct,
+        accuracy_is_combined=user_color is None,
+    )
