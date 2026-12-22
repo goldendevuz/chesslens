@@ -19,7 +19,7 @@ from app.schemas import AnalyzeRequest, AnalyzeResponse
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
-app = FastAPI(title="LumiChess")
+app = FastAPI(title="ChessLens")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 

@@ -1,4 +1,4 @@
-# LumiChess MVP — Spec
+# ChessLens MVP — Spec
 
 ## Nima qilinadi
 

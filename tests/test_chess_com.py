@@ -23,7 +23,7 @@ def test_fetch_latest_game_sends_a_descriptive_user_agent(monkeypatch):
     monkeypatch.setattr(httpx, "get", fake_get)
     with pytest.raises(NoGamesFoundError):
         fetch_latest_game("someuser")
-    assert "LumiChess" in seen_headers.get("User-Agent", "")
+    assert "ChessLens" in seen_headers.get("User-Agent", "")
 
 
 def test_fetch_latest_game_returns_pgn_of_most_recent_game(monkeypatch):

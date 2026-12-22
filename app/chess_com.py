@@ -5,7 +5,7 @@ import httpx
 
 CHESS_COM_API = "https://api.chess.com/pub"
 # chess.com'ning Cloudflare WAF'i User-Agent'siz so'rovlarni ba'zan 403 bilan bloklaydi.
-HEADERS = {"User-Agent": "LumiChess/1.0 (+https://lumichess.univel.uz)"}
+HEADERS = {"User-Agent": "ChessLens/1.0 (+https://chesslens.univel.uz)"}
 
 
 class PlayerNotFoundError(Exception):

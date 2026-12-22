@@ -1,4 +1,4 @@
-# LumiChess MVP Implementation Plan
+# ChessLens MVP Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, FastAPI, uv, `python-chess` (PGN parsing + UCI driver), Stockfish binary (system package, invoked via UCI), `httpx` for the chess.com Public Data API, `pytest`. Frontend: plain HTML + vanilla JS (no framework) served as static files by FastAPI.
 
-**Spec:** [docs/superpowers/specs/2026-12-22-lumichess-mvp.md](../specs/2026-12-22-lumichess-mvp.md)
+**Spec:** [docs/superpowers/specs/2026-12-22-chesslens-mvp.md](../specs/2026-12-22-chesslens-mvp.md)
 
 ## Global Constraints
 
@@ -31,7 +31,7 @@
 ## File Structure
 
 ```
-lumichess/
+chesslens/
   pyproject.toml
   app/
     __init__.py
@@ -82,7 +82,7 @@ def test_health_check():
 Run: `uv run pytest tests/test_main.py -v`
 Expected: FAIL (`ModuleNotFoundError: No module named 'app'` or import error — nothing exists yet)
 
-- [ ] **Step 3: Create `pyproject.toml`** with project name `lumichess`, Python `>=3.12`, dependencies `fastapi`, `uvicorn`, `python-chess`, `httpx`; dev dependency `pytest`. Create `app/__init__.py` (empty). Implement `app/main.py` with a FastAPI app instance and a `GET /health` route returning `{"status": "ok"}`.
+- [ ] **Step 3: Create `pyproject.toml`** with project name `chesslens`, Python `>=3.12`, dependencies `fastapi`, `uvicorn`, `python-chess`, `httpx`; dev dependency `pytest`. Create `app/__init__.py` (empty). Implement `app/main.py` with a FastAPI app instance and a `GET /health` route returning `{"status": "ok"}`.
 
 - [ ] **Step 4: Run test to verify it passes**
 
