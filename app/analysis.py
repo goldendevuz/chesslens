@@ -5,8 +5,14 @@ import chess
 import chess.engine
 import chess.pgn
 
+MATE_SCORE_CP = 100_000
+
 
 class StockfishNotFoundError(Exception):
+    pass
+
+
+class UnsupportedVariantError(Exception):
     pass
 
 
@@ -26,16 +32,26 @@ class MoveAnalysis:
     classification: str
 
 
-def _score_cp(score: chess.engine.PovScore, turn: chess.Color) -> int:
-    """Centipawn score from the given side's perspective, mate scores clamped to a large value."""
-    pov = score.pov(turn)
+def _white_pov_cp(score: chess.engine.PovScore) -> tuple[int | None, int | None]:
+    """(eval_cp, eval_mate) from White's perspective, for consistent display/graphing."""
+    pov = score.pov(chess.WHITE)
+    if pov.is_mate():
+        return None, pov.mate()
+    return pov.score(), None
+
+
+def _mover_score_cp(score: chess.engine.PovScore, mover: chess.Color) -> int:
+    """Centipawn score from the mover's perspective, used only for loss detection."""
+    pov = score.pov(mover)
     if pov.is_mate():
         mate = pov.mate()
-        return 100_000 if mate and mate > 0 else -100_000
+        return -MATE_SCORE_CP if mate is not None and mate < 0 else MATE_SCORE_CP
     return pov.score()
 
 
-def _classify(loss_cp: int) -> str:
+def _classify(loss_cp: int, *, delivered_mate: bool, matched_top_move: bool) -> str:
+    if delivered_mate:
+        return "Brilliant" if not matched_top_move else "Good"
     if loss_cp >= 300:
         return "Blunder"
     if loss_cp >= 100:
@@ -43,11 +59,15 @@ def _classify(loss_cp: int) -> str:
     if loss_cp >= 50:
         return "Inaccuracy"
     if loss_cp <= 0:
-        return "Brilliant"
+        return "Brilliant" if not matched_top_move else "Good"
     return "Good"
 
 
 def analyze_game(game: chess.pgn.Game, *, depth: int = 18) -> list[MoveAnalysis]:
+    variant = game.headers.get("Variant", "Standard")
+    if variant.lower() not in ("standard", "chess960"):
+        raise UnsupportedVariantError(f"unsupported chess variant: {variant}")
+
     moves = list(game.mainline_moves())
     if not moves:
         return []
@@ -58,27 +78,36 @@ def analyze_game(game: chess.pgn.Game, *, depth: int = 18) -> list[MoveAnalysis]
         board = game.board()
         limit = chess.engine.Limit(depth=depth)
 
-        for move_index, move in enumerate(moves, start=1):
+        for ply, move in enumerate(moves, start=1):
             mover = board.turn
             info_before = engine.analyse(board, limit)
-            score_before = _score_cp(info_before["score"], mover)
+            score_before = _mover_score_cp(info_before["score"], mover)
+            top_move = info_before.get("pv", [None])[0]
 
             san = board.san(move)
             board.push(move)
+            delivered_mate = board.is_checkmate()
 
-            info_after = engine.analyse(board, limit)
-            score_after = _score_cp(info_after["score"], mover)
-
-            loss_cp = max(0, score_before - score_after)
-            pov_after = info_after["score"].pov(mover)
+            if delivered_mate:
+                # shortcut: mate(0) has no sign, so encode "mate already delivered" as
+                # +1/-1 from White's perspective instead of a true mate-in-N count.
+                eval_cp, eval_mate = None, (1 if mover == chess.WHITE else -1)
+                loss_cp = 0
+            else:
+                info_after = engine.analyse(board, limit)
+                score_after = _mover_score_cp(info_after["score"], mover)
+                loss_cp = max(0, score_before - score_after)
+                eval_cp, eval_mate = _white_pov_cp(info_after["score"])
 
             results.append(
                 MoveAnalysis(
-                    move_number=move_index,
+                    move_number=(ply + 1) // 2,
                     san=san,
-                    eval_cp=None if pov_after.is_mate() else pov_after.score(),
-                    eval_mate=pov_after.mate() if pov_after.is_mate() else None,
-                    classification=_classify(loss_cp),
+                    eval_cp=eval_cp,
+                    eval_mate=eval_mate,
+                    classification=_classify(
+                        loss_cp, delivered_mate=delivered_mate, matched_top_move=(move == top_move)
+                    ),
                 )
             )
         return results

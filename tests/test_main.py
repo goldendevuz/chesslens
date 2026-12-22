@@ -1,4 +1,6 @@
 from fastapi.testclient import TestClient
+
+from app.analysis import MoveAnalysis
 from app.main import app
 
 
@@ -28,3 +30,22 @@ def test_analyze_returns_400_on_invalid_pgn():
     client = TestClient(app)
     response = client.post("/analyze", json={"pgn": "not a pgn !!!"})
     assert response.status_code == 400
+
+
+def test_analyze_tasks_only_cover_the_requested_username_side(monkeypatch):
+    pgn = '[White "alice"]\n[Black "bob"]\n\n1. e4 e5 2. Nf3 Nc6 *'
+    fake_moves = [
+        MoveAnalysis(1, "e4", 10, None, "Good"),  # white, ply 1
+        MoveAnalysis(1, "e5", 10, None, "Blunder"),  # black, ply 2
+        MoveAnalysis(2, "Nf3", 10, None, "Good"),  # white, ply 3
+        MoveAnalysis(2, "Nc6", 10, None, "Good"),  # black, ply 4
+    ]
+    monkeypatch.setattr("app.main.fetch_latest_game", lambda username: pgn)
+    monkeypatch.setattr("app.main.analyze_game", lambda game, depth: fake_moves)
+    client = TestClient(app)
+
+    alice_tasks = client.post("/analyze", json={"username": "alice"}).json()["tasks"]
+    bob_tasks = client.post("/analyze", json={"username": "bob"}).json()["tasks"]
+
+    assert alice_tasks == []
+    assert bob_tasks != []

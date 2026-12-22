@@ -2,6 +2,7 @@ import httpx
 import pytest
 
 from app.chess_com import (
+    ChessComUpstreamError,
     InvalidPgnError,
     NoGamesFoundError,
     PlayerNotFoundError,
@@ -49,3 +50,29 @@ def test_parse_pgn_returns_game_with_moves():
 def test_parse_pgn_raises_on_garbage_text():
     with pytest.raises(InvalidPgnError):
         parse_pgn("this is not a pgn at all !!!")
+
+
+def test_parse_pgn_raises_on_illegal_move():
+    with pytest.raises(InvalidPgnError):
+        parse_pgn("1. e4 e4 *")
+
+
+def test_fetch_latest_game_raises_upstream_error_on_non_404_failure(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: httpx.Response(500))
+    with pytest.raises(ChessComUpstreamError):
+        fetch_latest_game("someuser")
+
+
+def test_fetch_latest_game_falls_back_to_earlier_month_when_latest_is_empty(monkeypatch):
+    def fake_get(url, *args, **kwargs):
+        if "archives" in url:
+            return httpx.Response(
+                200,
+                json={"archives": ["https://api.chess.com/pub/.../11", "https://api.chess.com/pub/.../12"]},
+            )
+        if url.endswith("/12"):
+            return httpx.Response(200, json={"games": []})
+        return httpx.Response(200, json={"games": [{"end_time": 1, "pgn": "1. d4 d5 OLDER"}]})
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    assert fetch_latest_game("someuser") == "1. d4 d5 OLDER"
