@@ -30,3 +30,7 @@ uv run pytest
 ## Design
 
 See [`DESIGN.md`](DESIGN.md) for the visual design system ("The Tournament Clock").
+
+## License
+
+[MIT](LICENSE)
