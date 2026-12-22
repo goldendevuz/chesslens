@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <title>LumiChess</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; color: #222; }
+    textarea, input { width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 8px; }
+    button { padding: 8px 16px; cursor: pointer; }
+    #error { color: #b00020; margin-top: 12px; }
+    .move { padding: 4px 0; border-bottom: 1px solid #eee; }
+    .task { padding: 8px; background: #f5f5f5; border-radius: 6px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>LumiChess</h1>
+  <p>Chess.com username yoki PGN kiriting — bitta partiyadan ≤3 topshiriq olasiz.</p>
+
+  <form id="analyze-form">
+    <label>Chess.com username</label>
+    <input id="username" type="text" placeholder="masalan: hikaru" />
+    <label>yoki PGN matnini joylang</label>
+    <textarea id="pgn" rows="4" placeholder="1. e4 e5 2. Nf3 Nc6 ..."></textarea>
+    <button type="submit">Tahlil qilish</button>
+  </form>
+
+  <div id="error"></div>
+  <h2>Yurishlar</h2>
+  <div id="moves"></div>
+  <h2>Topshiriqlar</h2>
+  <div id="tasks"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
