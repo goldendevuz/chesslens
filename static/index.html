@@ -2,35 +2,60 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ChessLens</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; color: #222; }
-    textarea, input { width: 100%; box-sizing: border-box; padding: 8px; margin-bottom: 8px; }
-    button { padding: 8px 16px; cursor: pointer; }
-    #error { color: #b00020; margin-top: 12px; }
-    .move { padding: 4px 0; border-bottom: 1px solid #eee; }
-    .task { padding: 8px; background: #f5f5f5; border-radius: 6px; margin-bottom: 8px; }
-  </style>
+  <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <h1>ChessLens</h1>
-  <p>Chess.com username yoki PGN kiriting — bitta partiyadan ≤3 topshiriq olasiz.</p>
+  <header class="shell-header">
+    <div class="shell-header__inner">
+      <div class="brand">
+        <svg class="brand__mark" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="17" cy="17" r="15" stroke="#c9a356" stroke-width="2" />
+          <line x1="17" y1="17" x2="17" y2="7" stroke="#e4d7b8" stroke-width="2" stroke-linecap="round" />
+          <line x1="17" y1="17" x2="24" y2="17" stroke="#e4d7b8" stroke-width="2" stroke-linecap="round" />
+          <circle cx="17" cy="17" r="1.6" fill="#c9a356" />
+        </svg>
+        <h1 class="brand__name">ChessLens</h1>
+      </div>
+      <p class="brand__tagline">
+        Chess.com'da o'ynagan bitta partiyangizni chuqur Stockfish tahlili bilan o'qiting — va undan
+        aynan o'zingiz uchun ≤3 aniq topshiriq oling.
+      </p>
+    </div>
+  </header>
 
-  <form id="analyze-form">
-    <label>Chess.com username</label>
-    <input id="username" type="text" placeholder="masalan: hikaru" />
-    <label>yoki PGN matnini joylang</label>
-    <textarea id="pgn" rows="4" placeholder="1. e4 e5 2. Nf3 Nc6 ..."></textarea>
-    <button type="submit">Tahlil qilish</button>
-  </form>
+  <main>
+    <form id="analyze-form">
+      <div class="input-dials">
+        <div class="dial-card">
+          <label class="dial-card__label" for="username">Chess.com username</label>
+          <input id="username" type="text" placeholder="masalan: hikaru" autocomplete="off" />
+        </div>
+        <div class="dial-card">
+          <label class="dial-card__label" for="pgn">yoki PGN matnini joylang</label>
+          <textarea id="pgn" placeholder="1. e4 e5 2. Nf3 Nc6 ..."></textarea>
+        </div>
+      </div>
+      <div class="knob-row">
+        <button class="knob" type="submit">Tahlil qilish</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
 
-  <div id="error"></div>
-  <h2>Eval grafigi</h2>
-  <svg id="eval-graph" width="100%" height="80" viewBox="0 0 400 80" preserveAspectRatio="none"></svg>
-  <h2>Yurishlar</h2>
-  <div id="moves"></div>
-  <h2>Topshiriqlar</h2>
-  <div id="tasks"></div>
+    <section class="result" id="result" hidden>
+      <h2 class="section-title">Eval grafigi</h2>
+      <div class="eval-card">
+        <svg id="eval-graph" viewBox="0 0 400 72" preserveAspectRatio="none"></svg>
+      </div>
+
+      <h2 class="section-title">Yurishlar</h2>
+      <div class="move-rail" id="moves"></div>
+
+      <h2 class="section-title">Topshiriqlar</h2>
+      <div class="tasks" id="tasks"></div>
+    </section>
+  </main>
 
   <script src="/static/app.js"></script>
 </body>
