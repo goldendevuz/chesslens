@@ -1,0 +1,22 @@
+from app.analysis import MoveAnalysis
+from app.coach import generate_tasks
+
+
+def _m(n, cls):
+    return MoveAnalysis(move_number=n, san="x", eval_cp=0, eval_mate=None, classification=cls)
+
+
+def test_generate_tasks_returns_at_most_three():
+    moves = [_m(i, "Blunder") for i in range(10)]
+    assert len(generate_tasks(moves)) <= 3
+
+
+def test_generate_tasks_returns_empty_for_clean_game():
+    moves = [_m(i, "Good") for i in range(10)]
+    assert generate_tasks(moves) == []
+
+
+def test_generate_tasks_mentions_blunder_move_number():
+    moves = [_m(1, "Good"), _m(7, "Blunder")]
+    tasks = generate_tasks(moves)
+    assert any("7" in t for t in tasks)
