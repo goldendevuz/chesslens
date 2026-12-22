@@ -4,6 +4,15 @@ from app.analysis import MoveAnalysis
 from app.main import app
 
 
+def test_index_cache_busts_static_assets_with_a_version_query_string():
+    client = TestClient(app)
+    response = client.get("/")
+    assert response.status_code == 200
+    body = response.text
+    assert "/static/css/style.css?v=" in body
+    assert "/static/app.js?v=" in body
+
+
 def test_health_check():
     client = TestClient(app)
     response = client.get("/health")

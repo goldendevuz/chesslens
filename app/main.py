@@ -2,7 +2,7 @@ from pathlib import Path
 
 import chess
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.analysis import MoveAnalysis, UnsupportedVariantError, analyze_game
@@ -24,9 +24,18 @@ app = FastAPI(title="ChessLens")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    # Query-string cache-busting beats relying on the CDN to honor a redeploy: a changed
+    # file gets a new URL, so a stale edge cache can never shadow it.
+    html = (STATIC_DIR / "index.html").read_text()
+    css_version = int((STATIC_DIR / "css" / "style.css").stat().st_mtime)
+    js_version = int((STATIC_DIR / "app.js").stat().st_mtime)
+    html = html.replace(
+        '/static/css/style.css"', f'/static/css/style.css?v={css_version}"'
+    )
+    html = html.replace('/static/app.js"', f'/static/app.js?v={js_version}"')
+    return html
 
 
 @app.get("/health")
