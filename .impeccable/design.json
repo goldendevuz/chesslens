@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T18:57:09Z",
+  "title": "Design System: ChessLens",
+  "extensions": {
+    "colorMeta": {
+      "clock-body": {
+        "role": "neutral",
+        "displayName": "Clock Body",
+        "canonical": "#15120f",
+        "tonalRamp": ["#2c2621", "#4e4339", "#706151", "#937e69", "#ab9b8b", "#c3b8ad", "#dbd5cf", "#f4f2f1"]
+      },
+      "dial": {
+        "role": "neutral",
+        "displayName": "Dial",
+        "canonical": "#f6efe0",
+        "tonalRamp": ["#382d14", "#655022", "#93732e", "#c39739", "#d0ae66", "#dcc594", "#e9dcc1", "#f8f4ec"]
+      },
+      "brass": {
+        "role": "primary",
+        "displayName": "Brass",
+        "canonical": "#a9833f",
+        "tonalRamp": ["#352b17", "#5f4b28", "#8b6c37", "#b78e44", "#c7a76f", "#d6c09a", "#e6dac5", "#f7f4ed"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c1710",
+        "tonalRamp": ["#2f281d", "#544633", "#7a6547", "#a0835c", "#b59f81", "#cabba6", "#dfd7cb", "#f5f3ef"]
+      },
+      "state-good": { "role": "state", "displayName": "Good (plain tick)", "canonical": "#8a7c5c" },
+      "state-inaccuracy": { "role": "state", "displayName": "Inaccuracy (amber)", "canonical": "#8a5c18" },
+      "state-mistake": { "role": "state", "displayName": "Mistake (burnt orange)", "canonical": "#a2501c" },
+      "state-blunder": { "role": "state", "displayName": "Blunder (vermilion, on ivory)", "canonical": "#9c261d" },
+      "state-blunder-bright": { "role": "state", "displayName": "Blunder (vermilion, on the dark field)", "canonical": "#dd5245" },
+      "state-brilliant": { "role": "state", "displayName": "Brilliant (emerald)", "canonical": "#1d7958" },
+      "focus-ring": { "role": "accessibility", "displayName": "Focus Ring", "canonical": "#8a6a30" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The two headline numerals after analysis: accuracy % and the final position's eval." },
+      "headline": { "displayName": "Headline", "purpose": "The wordmark only." },
+      "title": { "displayName": "Title", "purpose": "Section titles and the primary button's own label, Big Shoulders Display at UI scale." },
+      "body": { "displayName": "Body", "purpose": "Inputs, task text, move SAN — anything read at length." },
+      "label": { "displayName": "Label", "purpose": "Field labels, classification keys, numeral captions, game-row metadata." }
+    },
+    "shadows": [
+      { "name": "button-lift", "value": "0 6px 16px -6px rgba(28, 23, 16, 0.5)", "purpose": "The primary button's only shadow, for lift. No panel carries a shadow." }
+    ],
+    "motion": [
+      { "name": "ease-wind", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The primary button's one-time 360° 'winding up' spin while an analysis runs." },
+      { "name": "ease-flag-fall", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "The single committed signature motion: the vermilion flag dropping onto the worst move/task. The one deliberate overshoot in the system." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (the winding knob)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The system's one button. Brass fill, Ink text, a Brass Bright ring, full pill shape.",
+      "html": "<button class=\"ds-knob\" type=\"submit\">Tahlil qilish</button>",
+      "css": ".ds-knob { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; text-transform: uppercase; color: var(--ink); background: var(--brass); border: 2px solid var(--brass-bright); box-shadow: 0 6px 16px -6px rgba(28, 23, 16, 0.5); border-radius: 999px; padding: 0.85rem 2.25rem; cursor: pointer; transition: transform 0.15s ease-out, box-shadow 0.15s ease-out; } .ds-knob:hover { transform: translateY(-1px); } .ds-knob:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; } .ds-knob:active { transform: translateY(1px) scale(0.98); }"
+    },
+    {
+      "name": "Dial Card",
+      "kind": "card",
+      "refersTo": "card-dial",
+      "description": "The system's one card shape: an ivory panel with a single-device 2px brass ring, used for input cards, the eval card, the move rail, and task cards.",
+      "html": "<div class=\"ds-dial-card\"><p>Dial card content</p></div>",
+      "css": ".ds-dial-card { background: var(--dial); border: 2px solid var(--brass); border-radius: 14px; padding: 1.25rem; color: var(--ink); }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "A recessed-looking field nested inside a Dial Card: Paper background, a tighter 8px radius than its parent card.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"masalan: hikaru\" />",
+      "css": ".ds-input { width: 100%; font-family: var(--font-body); font-size: 1rem; color: var(--ink); background: var(--paper); border: 1px solid var(--dial-border); border-radius: 8px; padding: 0.65rem 0.75rem; caret-color: var(--brass); } .ds-input::placeholder { color: var(--ink-soft); } .ds-input:focus { border-color: var(--brass); } .ds-input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }"
+    },
+    {
+      "name": "Classification Key",
+      "kind": "chip",
+      "description": "The inline label + mark pair that classifies one move, driving the semantic color ramp.",
+      "html": "<span class=\"ds-move-key\" data-cls=\"Blunder\"><span class=\"ds-move-key__mark\"></span>Jiddiy xato</span>",
+      "css": ".ds-move-key { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: -0.01em; } .ds-move-key__mark { width: 0.6rem; height: 0.6rem; border-radius: 2px; } .ds-move-key[data-cls=\"Good\"] { color: var(--ink-soft); } .ds-move-key[data-cls=\"Brilliant\"] { color: var(--state-brilliant); } .ds-move-key[data-cls=\"Inaccuracy\"] { color: var(--state-inaccuracy); } .ds-move-key[data-cls=\"Mistake\"] { color: var(--state-mistake); } .ds-move-key[data-cls=\"Blunder\"] { color: var(--state-blunder); }"
+    },
+    {
+      "name": "Display Numeral",
+      "kind": "custom",
+      "description": "A large Big Shoulders Display figure with an uppercase Archivo label beneath/beside it — accuracy % and final eval.",
+      "html": "<div class=\"ds-numeral\"><span class=\"ds-numeral__value\">57%</span><span class=\"ds-numeral__label\">Aniqlik</span></div>",
+      "css": ".ds-numeral { display: flex; align-items: baseline; gap: 0.6rem; } .ds-numeral__value { font-family: var(--font-display); font-weight: 900; font-size: clamp(2.75rem, 8vw, 3.75rem); line-height: 1; color: var(--dial); } .ds-numeral__label { font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--cream-soft); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tournament Clock",
+    "overview": "ChessLens reads like a mechanical tournament chess clock, not a SaaS analytics dashboard. A matte near-black clock body — the header bar and the page field itself — holds a pair of warm ivory dial faces, exactly the way a physical clock's case frames its two analog faces. Brass hairlines, a brass-ringed border on every panel, and condensed display numerals carry the \"precision instrument\" feeling; nothing is glossy, embossed, or faked — surfaces are flat and honest, the way a real clock's cream enamel dial is flat.\n\nThis is an explicit, deliberate rejection of the category default: a grey SaaS shell with one accent color and a generic connected-line eval chart. ChessLens has no line chart anywhere. Its one signature motion is reserved for the worst mistake in the game — a small flag drops, the way an arbiter's flag falls on a clock that has run out.",
+    "keyCharacteristics": [
+      "Matte near-black page field (the \"clock body\") holding floating warm-ivory \"dial\" panels, never the reverse.",
+      "Elevation is declared once per surface: a visible 2px brass ring, never a ring plus a soft shadow.",
+      "One semantic color ramp carries all real color: a plain brass tick (Good) through amber, burnt orange, to vermilion (Blunder), with a rare emerald mark for Brilliant.",
+      "Big Shoulders Display is reserved for numerals and short headline text; Archivo carries everything a player actually reads.",
+      "No faked physicality anywhere (no CSS bevels, no embossing, no gradient-as-material) — only this world's own real materials: flat ivory, brass hairlines, condensed display type."
+    ],
+    "rules": [
+      { "name": "The One Ground Rule", "body": "The page field is always Clock Body. A dial panel is always Dial. These never swap, and nothing else is ever used as a full-bleed page background.", "section": "colors" },
+      { "name": "The Single Ring Rule", "body": "A panel declares its edge exactly once — a 2px Brass border. It never also carries a soft drop shadow; that combination (a near-invisible border plus a wide shadow) is the \"ghost card\" this system explicitly refuses.", "section": "colors" },
+      { "name": "The Two-Face Rule", "body": "Big Shoulders Display never appears below Title scale. Any text a player has to actually read at length is always Archivo.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "No panel casts or receives a shadow. Depth is contrast between the dark field and the light panels, nothing else.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the page field Clock Body and every floating panel Dial — never invert this.",
+      "Do declare a panel's edge with exactly one device: the 2px Brass ring.",
+      "Do reserve Big Shoulders Display for numerals and short headline/title text; Archivo for everything else.",
+      "Do keep the vermilion flag to the single worst task/move, ranked by actual loss, not tier order.",
+      "Do use the dedicated Focus Ring color for :focus-visible, not Brass Bright, which fails 3:1 against ivory surfaces."
+    ],
+    "donts": [
+      "Don't add a drop shadow to any panel; depth comes from the dark field/light panel contrast alone.",
+      "Don't render any eval or move-quality data as a connected line chart — this system's one deliberate category refusal.",
+      "Don't fake physicality (CSS bevels, inset highlight/shade pairs, embossing) on any element; this system's materials are flat, honest, real.",
+      "Don't present a combined, both-sides accuracy figure as if it were one player's — label it explicitly when the player's own side can't be determined."
+    ]
+  }
+}
