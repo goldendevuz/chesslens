@@ -307,6 +307,70 @@ main {
   font-weight: 600;
 }
 
+/* ---------- Game picker (recent games to choose from) ---------- */
+
+.game-picker {
+  margin-top: 2rem;
+}
+
+.game-picker[hidden] {
+  display: none;
+}
+
+.game-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.game-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--dial);
+  border: 1px solid var(--dial-border);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, transform 0.15s ease-out;
+}
+
+.game-row:hover {
+  border-color: var(--brass);
+  transform: translateY(-1px);
+}
+
+.game-row__opponent {
+  font-weight: 600;
+}
+
+.game-row__date {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.game-row__result {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  justify-self: end;
+}
+
+.game-row__result[data-outcome="win"] {
+  color: var(--state-brilliant);
+}
+.game-row__result[data-outcome="loss"] {
+  color: var(--state-blunder);
+}
+.game-row__result[data-outcome="draw"] {
+  color: var(--ink-soft);
+}
+
 /* ---------- Result sections ---------- */
 
 .result {

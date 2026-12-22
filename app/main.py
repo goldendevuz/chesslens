@@ -12,10 +12,11 @@ from app.chess_com import (
     NoGamesFoundError,
     PlayerNotFoundError,
     fetch_latest_game,
+    fetch_recent_games,
     parse_pgn,
 )
 from app.coach import generate_tasks
-from app.schemas import AnalyzeRequest, AnalyzeResponse
+from app.schemas import AnalyzeRequest, AnalyzeResponse, GamesResponse
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -50,10 +51,20 @@ def _moves_by_user(moves: list[MoveAnalysis], user_color: chess.Color) -> list[M
     return [m for i, m in enumerate(moves) if (i % 2 == 0) == is_white_ply]
 
 
+@app.get("/games", response_model=GamesResponse)
+def games(username: str) -> GamesResponse:
+    try:
+        return GamesResponse(games=fetch_recent_games(username))
+    except (PlayerNotFoundError, NoGamesFoundError, ChessComUpstreamError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
     try:
-        pgn_text = fetch_latest_game(request.username) if request.username else request.pgn
+        # An explicit pgn (e.g. a game the user picked from /games) always wins over
+        # re-fetching chess.com's latest game, even when a username is also given.
+        pgn_text = request.pgn if request.pgn else fetch_latest_game(request.username)
         game = parse_pgn(pgn_text)
     except (PlayerNotFoundError, NoGamesFoundError, InvalidPgnError, ChessComUpstreamError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

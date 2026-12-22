@@ -8,6 +8,8 @@ const CLASSIFICATION_LABEL = {
   Blunder: "Jiddiy xato",
 };
 
+const OUTCOME_LABEL = { win: "G'alaba", loss: "Mag'lubiyat", draw: "Durang" };
+
 function flagIcon(size = 14) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <line x1="4" y1="1.5" x2="4" y2="14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
@@ -71,34 +73,58 @@ function renderEvalGraph(svg, moves) {
   `;
 }
 
+function gameOutcomeFor(game, username) {
+  const userIsWhite = game.white.toLowerCase() === username.toLowerCase();
+  const userResult = userIsWhite ? game.white_result : game.black_result;
+  const opponentResult = userIsWhite ? game.black_result : game.white_result;
+  const opponent = userIsWhite ? game.black : game.white;
+  const outcome = userResult === "win" ? "win" : opponentResult === "win" ? "loss" : "draw";
+  return { opponent, outcome };
+}
+
+function renderGameList(container, games, username, onPick) {
+  container.innerHTML = games
+    .map((game, i) => {
+      const { opponent, outcome } = gameOutcomeFor(game, username);
+      const date = new Date(game.end_time * 1000).toISOString().slice(0, 10);
+      return `
+      <button type="button" class="game-row" data-index="${i}">
+        <span class="game-row__opponent">vs ${opponent}</span>
+        <span class="game-row__date">${date}</span>
+        <span class="game-row__result" data-outcome="${outcome}">${OUTCOME_LABEL[outcome]}</span>
+      </button>`;
+    })
+    .join("");
+  container.querySelectorAll(".game-row").forEach((row) => {
+    row.addEventListener("click", () => onPick(games[Number(row.dataset.index)]));
+  });
+}
+
 const form = document.getElementById("analyze-form");
 const knob = form.querySelector(".knob");
 const statusEl = document.getElementById("status");
+const gamePickerEl = document.getElementById("game-picker");
+const gameListEl = document.getElementById("game-list");
 const resultEl = document.getElementById("result");
 const movesEl = document.getElementById("moves");
 const tasksEl = document.getElementById("tasks");
 const graphEl = document.getElementById("eval-graph");
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
+function setBusy(busy, message) {
+  knob.disabled = busy;
+  knob.classList.toggle("is-winding", busy);
+  statusEl.textContent = message ?? "";
+}
 
-  statusEl.textContent = "";
-  statusEl.removeAttribute("data-state");
+function showError(message) {
+  statusEl.dataset.state = "error";
+  statusEl.textContent = message;
+}
+
+async function runAnalysis(body) {
+  gamePickerEl.hidden = true;
   resultEl.hidden = true;
-
-  const username = document.getElementById("username").value.trim();
-  const pgn = document.getElementById("pgn").value.trim();
-  if (!username && !pgn) {
-    statusEl.dataset.state = "error";
-    statusEl.textContent = "Chess.com username yoki PGN kiriting.";
-    return;
-  }
-  // PGN takes priority when both are filled, since it's the more specific input.
-  const body = pgn ? { pgn } : { username };
-
-  knob.disabled = true;
-  knob.classList.add("is-winding");
-  statusEl.textContent = "Soat yuguryapti — tahlil qilinmoqda...";
+  setBusy(true, "Soat yuguryapti — tahlil qilinmoqda...");
 
   try {
     const response = await fetch("/analyze", {
@@ -109,8 +135,7 @@ form.addEventListener("submit", async (event) => {
     const data = await response.json();
 
     if (!response.ok) {
-      statusEl.dataset.state = "error";
-      statusEl.textContent = data.detail ?? "Xatolik yuz berdi.";
+      showError(data.detail ?? "Xatolik yuz berdi.");
       return;
     }
 
@@ -120,10 +145,50 @@ form.addEventListener("submit", async (event) => {
     renderTasks(tasksEl, data.tasks);
     resultEl.hidden = false;
   } catch (err) {
-    statusEl.dataset.state = "error";
-    statusEl.textContent = "Server bilan bog'lanib bo'lmadi.";
+    showError("Server bilan bog'lanib bo'lmadi.");
   } finally {
-    knob.disabled = false;
-    knob.classList.remove("is-winding");
+    setBusy(false);
+  }
+}
+
+async function showGamePicker(username) {
+  resultEl.hidden = true;
+  setBusy(true, "Partiyalar ro'yxati yuklanmoqda...");
+
+  try {
+    const response = await fetch(`/games?username=${encodeURIComponent(username)}`);
+    const data = await response.json();
+
+    if (!response.ok) {
+      showError(data.detail ?? "Xatolik yuz berdi.");
+      return;
+    }
+
+    statusEl.textContent = "";
+    renderGameList(gameListEl, data.games, username, (game) => runAnalysis({ username, pgn: game.pgn }));
+    gamePickerEl.hidden = false;
+  } catch (err) {
+    showError("Server bilan bog'lanib bo'lmadi.");
+  } finally {
+    setBusy(false);
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  statusEl.removeAttribute("data-state");
+
+  const username = document.getElementById("username").value.trim();
+  const pgn = document.getElementById("pgn").value.trim();
+  if (!username && !pgn) {
+    showError("Chess.com username yoki PGN kiriting.");
+    return;
+  }
+
+  // A pasted PGN is analyzed right away; a bare username offers a game to pick first.
+  if (pgn) {
+    runAnalysis(username ? { username, pgn } : { pgn });
+  } else {
+    showGamePicker(username);
   }
 });

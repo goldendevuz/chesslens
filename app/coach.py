@@ -12,7 +12,9 @@ def generate_tasks(moves: list[MoveAnalysis]) -> list[str]:
     tasks = []
     for move in flagged[:3]:
         tasks.append(
-            f"{move.move_number}-yurishni qayta ko'rib chiqing ({move.san}): "
-            f"bu yerda {_CLASSIFICATION_UZ[move.classification]} tufayli ustunlik qo'ldan ketdi."
+            f"{move.move_number}-yurishni ({move.san}) diqqat bilan tahlil qiling: "
+            f"bu yerda {_CLASSIFICATION_UZ[move.classification]} tufayli ustunlik qo'ldan ketdi. "
+            f"Keyingi partiyalaringizda bunday xatoni takrorlamaslik uchun shunga o'xshash "
+            f"pozitsiyalarda yurishdan oldin ikki marta tekshiring."
         )
     return tasks

@@ -54,6 +54,51 @@ def fetch_latest_game(username: str) -> str:
     raise NoGamesFoundError(f"no games found for chess.com player: {username}")
 
 
+def fetch_recent_games(username: str, limit: int = 15) -> list[dict]:
+    """Recent games newest-first, so the caller can offer a pick list instead of only the latest."""
+    archives_response = httpx.get(
+        f"{CHESS_COM_API}/player/{username}/games/archives", follow_redirects=True, headers=HEADERS
+    )
+    if archives_response.status_code == 404:
+        raise PlayerNotFoundError(f"chess.com player not found: {username}")
+    if archives_response.status_code != 200:
+        raise ChessComUpstreamError(f"chess.com API error: {archives_response.status_code}")
+
+    try:
+        archives = archives_response.json()["archives"]
+    except (ValueError, KeyError) as exc:
+        raise ChessComUpstreamError("unexpected response from chess.com archives endpoint") from exc
+
+    collected: list[dict] = []
+    for archive_url in reversed(archives):
+        if len(collected) >= limit:
+            break
+        games_response = httpx.get(archive_url, follow_redirects=True, headers=HEADERS)
+        if games_response.status_code != 200:
+            raise ChessComUpstreamError(f"chess.com API error: {games_response.status_code}")
+        try:
+            collected.extend(games_response.json()["games"])
+        except (ValueError, KeyError) as exc:
+            raise ChessComUpstreamError("unexpected response from chess.com games endpoint") from exc
+
+    if not collected:
+        raise NoGamesFoundError(f"no games found for chess.com player: {username}")
+
+    collected.sort(key=lambda g: g["end_time"], reverse=True)
+    return [
+        {
+            "url": g["url"],
+            "end_time": g["end_time"],
+            "pgn": g["pgn"],
+            "white": g["white"]["username"],
+            "black": g["black"]["username"],
+            "white_result": g["white"]["result"],
+            "black_result": g["black"]["result"],
+        }
+        for g in collected[:limit]
+    ]
+
+
 def parse_pgn(pgn_text: str) -> chess.pgn.Game:
     game = chess.pgn.read_game(io.StringIO(pgn_text))
     if game is None or not list(game.mainline_moves()):

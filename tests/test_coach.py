@@ -27,3 +27,9 @@ def test_generate_tasks_text_is_fully_uzbek_not_english_classification():
     tasks = generate_tasks(moves)
     assert "mistake" not in tasks[0].lower().replace("xato", "")
     assert "xato" in tasks[0].lower()
+
+
+def test_generate_tasks_point_forward_to_the_next_game_not_just_recap_the_past():
+    moves = [_m(5, "Blunder")]
+    tasks = generate_tasks(moves)
+    assert "keyingi partiya" in tasks[0].lower()

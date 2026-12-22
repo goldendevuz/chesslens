@@ -7,6 +7,7 @@ from app.chess_com import (
     NoGamesFoundError,
     PlayerNotFoundError,
     fetch_latest_game,
+    fetch_recent_games,
     parse_pgn,
 )
 
@@ -91,3 +92,50 @@ def test_fetch_latest_game_falls_back_to_earlier_month_when_latest_is_empty(monk
 
     monkeypatch.setattr(httpx, "get", fake_get)
     assert fetch_latest_game("someuser") == "1. d4 d5 OLDER"
+
+
+def _game(end_time, pgn, white="someuser", black="opponent"):
+    return {
+        "url": f"https://www.chess.com/game/live/{end_time}",
+        "end_time": end_time,
+        "pgn": pgn,
+        "white": {"username": white, "result": "win"},
+        "black": {"username": black, "result": "checkmated"},
+    }
+
+
+def test_fetch_recent_games_aggregates_across_archives_newest_first(monkeypatch):
+    def fake_get(url, *args, **kwargs):
+        if "archives" in url:
+            return httpx.Response(200, json={"archives": ["https://.../11", "https://.../12"]})
+        if url.endswith("/12"):
+            return httpx.Response(200, json={"games": [_game(200, "NEWEST")]})
+        return httpx.Response(200, json={"games": [_game(100, "OLDER")]})
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    games = fetch_recent_games("someuser")
+    assert [g["pgn"] for g in games] == ["NEWEST", "OLDER"]
+
+
+def test_fetch_recent_games_respects_limit(monkeypatch):
+    many_games = {"games": [_game(i, f"G{i}") for i in range(20)]}
+    monkeypatch.setattr(
+        httpx,
+        "get",
+        lambda url, *a, **k: httpx.Response(200, json={"archives": ["https://.../12"]})
+        if "archives" in url
+        else httpx.Response(200, json=many_games),
+    )
+    assert len(fetch_recent_games("someuser", limit=5)) == 5
+
+
+def test_fetch_recent_games_raises_player_not_found(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: httpx.Response(404))
+    with pytest.raises(PlayerNotFoundError):
+        fetch_recent_games("ghost")
+
+
+def test_fetch_recent_games_raises_when_no_games(monkeypatch):
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: httpx.Response(200, json={"archives": []}))
+    with pytest.raises(NoGamesFoundError):
+        fetch_recent_games("someuser")

@@ -8,9 +8,9 @@ class AnalyzeRequest(BaseModel):
     pgn: str | None = None
 
     @model_validator(mode="after")
-    def exactly_one_source(self) -> "AnalyzeRequest":
-        if (self.username is None) == (self.pgn is None):
-            raise ValueError("exactly one of 'username' or 'pgn' must be set")
+    def at_least_one_source(self) -> "AnalyzeRequest":
+        if self.username is None and self.pgn is None:
+            raise ValueError("at least one of 'username' or 'pgn' must be set")
         return self
 
 
@@ -27,3 +27,17 @@ class MoveAnalysisOut(BaseModel):
 class AnalyzeResponse(BaseModel):
     moves: list[MoveAnalysisOut]
     tasks: list[str]
+
+
+class GameSummary(BaseModel):
+    url: str
+    end_time: int
+    pgn: str
+    white: str
+    black: str
+    white_result: str
+    black_result: str
+
+
+class GamesResponse(BaseModel):
+    games: list[GameSummary]

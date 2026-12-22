@@ -49,3 +49,57 @@ def test_analyze_tasks_only_cover_the_requested_username_side(monkeypatch):
 
     assert alice_tasks == []
     assert bob_tasks != []
+
+
+def test_analyze_with_both_username_and_pgn_uses_the_given_pgn_not_the_latest_game(monkeypatch):
+    pgn = '[White "alice"]\n[Black "bob"]\n\n1. e4 e5 2. Nf3 Nc6 *'
+    fake_moves = [
+        MoveAnalysis(1, "e4", 10, None, "Good"),
+        MoveAnalysis(1, "e5", 10, None, "Blunder"),
+        MoveAnalysis(2, "Nf3", 10, None, "Good"),
+        MoveAnalysis(2, "Nc6", 10, None, "Good"),
+    ]
+
+    def fail_if_called(username):
+        raise AssertionError("should not re-fetch chess.com when a pgn was given")
+
+    monkeypatch.setattr("app.main.fetch_latest_game", fail_if_called)
+    monkeypatch.setattr("app.main.analyze_game", lambda game, depth: fake_moves)
+    client = TestClient(app)
+
+    response = client.post("/analyze", json={"username": "bob", "pgn": pgn})
+    assert response.status_code == 200
+    assert response.json()["tasks"] != []
+
+
+def test_games_endpoint_returns_recent_games_for_a_username(monkeypatch):
+    monkeypatch.setattr(
+        "app.main.fetch_recent_games",
+        lambda username, limit=15: [
+            {
+                "url": "https://www.chess.com/game/live/1",
+                "end_time": 100,
+                "pgn": "1. e4 e5 *",
+                "white": username,
+                "black": "opponent",
+                "white_result": "win",
+                "black_result": "checkmated",
+            }
+        ],
+    )
+    client = TestClient(app)
+    response = client.get("/games", params={"username": "someuser"})
+    assert response.status_code == 200
+    assert response.json()["games"][0]["white"] == "someuser"
+
+
+def test_games_endpoint_returns_400_for_unknown_player(monkeypatch):
+    from app.chess_com import PlayerNotFoundError
+
+    def raise_not_found(username, limit=15):
+        raise PlayerNotFoundError("nope")
+
+    monkeypatch.setattr("app.main.fetch_recent_games", raise_not_found)
+    client = TestClient(app)
+    response = client.get("/games", params={"username": "ghost"})
+    assert response.status_code == 400
