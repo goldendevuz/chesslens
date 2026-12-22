@@ -4,6 +4,8 @@ import chess.pgn
 import httpx
 
 CHESS_COM_API = "https://api.chess.com/pub"
+# chess.com'ning Cloudflare WAF'i User-Agent'siz so'rovlarni ba'zan 403 bilan bloklaydi.
+HEADERS = {"User-Agent": "LumiChess/1.0 (+https://lumichess.univel.uz)"}
 
 
 class PlayerNotFoundError(Exception):
@@ -23,7 +25,9 @@ class ChessComUpstreamError(Exception):
 
 
 def fetch_latest_game(username: str) -> str:
-    archives_response = httpx.get(f"{CHESS_COM_API}/player/{username}/games/archives", follow_redirects=True)
+    archives_response = httpx.get(
+        f"{CHESS_COM_API}/player/{username}/games/archives", follow_redirects=True, headers=HEADERS
+    )
     if archives_response.status_code == 404:
         raise PlayerNotFoundError(f"chess.com player not found: {username}")
     if archives_response.status_code != 200:
@@ -37,7 +41,7 @@ def fetch_latest_game(username: str) -> str:
         raise NoGamesFoundError(f"no games found for chess.com player: {username}")
 
     for archive_url in reversed(archives):
-        games_response = httpx.get(archive_url, follow_redirects=True)
+        games_response = httpx.get(archive_url, follow_redirects=True, headers=HEADERS)
         if games_response.status_code != 200:
             raise ChessComUpstreamError(f"chess.com API error: {games_response.status_code}")
         try:

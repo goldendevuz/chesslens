@@ -17,4 +17,4 @@ networks:
   default:
     # bu mashinada Docker'ning standart manzil havzalari tugagan (bkz. miyya), aniq subnet kerak
     ipam:
-      config: [{subnet: 10.89.41.0/24}]
+      config: [{subnet: 10.89.42.0/24}]

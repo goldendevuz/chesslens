@@ -11,6 +11,21 @@ from app.chess_com import (
 )
 
 
+def test_fetch_latest_game_sends_a_descriptive_user_agent(monkeypatch):
+    seen_headers = {}
+
+    def fake_get(url, *args, **kwargs):
+        seen_headers.update(kwargs.get("headers") or {})
+        if "archives" in url:
+            return httpx.Response(200, json={"archives": []})
+        return httpx.Response(200, json={"games": []})
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    with pytest.raises(NoGamesFoundError):
+        fetch_latest_game("someuser")
+    assert "LumiChess" in seen_headers.get("User-Agent", "")
+
+
 def test_fetch_latest_game_returns_pgn_of_most_recent_game(monkeypatch):
     def fake_get(url, *args, **kwargs):
         if "archives" in url:
