@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8150:8000"]
+    restart: unless-stopped
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.3
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --credentials-file /etc/cloudflared/creds.json --url http://app:8000 ${CLOUDFLARE_TUNNEL_ID:-}
+    user: "1000:1000"
+    volumes:
+      - ${CLOUDFLARE_CREDENTIALS_FILE:-/dev/null}:/etc/cloudflared/creds.json:ro
+    depends_on: [app]
+    mem_limit: 128m
+    restart: unless-stopped
+networks:
+  default:
+    # bu mashinada Docker'ning standart manzil havzalari tugagan (bkz. miyya), aniq subnet kerak
+    ipam:
+      config: [{subnet: 10.89.41.0/24}]
